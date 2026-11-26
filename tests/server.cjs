@@ -50,3 +50,15 @@ for (const agent of ['antigravity', 'pi', 'opencode', 'hermes']) test(`${agent} 
   assert.deepEqual(result.sessions[0].sourceHealth, health);
   assert.equal(JSON.stringify(result).includes('private/transcript.jsonl'), false);
 });
+
+test('Russian prompts select the Russian UI', () => {
+  const { snapshot } = require('../src/server');
+  const prompts = [
+    'Проверь, почему сессии OMP пропали из офиса.',
+    'Открой настройки и включи уведомления.',
+    'Please check the README and run the tests.',
+  ];
+  const sessions = prompts.map((prompt, i) => ({ agent: 'codex', id: String(i), prompt, status: 'idle' }));
+  const data = snapshot({ sessions: () => sessions }, { privacy: false });
+  assert.equal(data.lang, 'ru');
+});

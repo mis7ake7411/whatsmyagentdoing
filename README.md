@@ -2,17 +2,17 @@
 
 # whatsmyagentdoing
 
-**A Claude Code / Codex skill: type `/myoffice` and see what every Claude Code, Codex, Gemini CLI, Antigravity CLI, Copilot CLI, OMP (oh-my-pi), Pi, Kimi Code, DeepSeek Harness, Grok Build, OpenCode and Hermes agent on your machine is doing — live, in a little office.**
+**Type `/myoffice` and see what every coding agent on your machine is doing — live, in a little office.**
+
+Who is thinking, who is running a tool, who is waiting for you, who just finished. Works with Claude Code, Codex, Gemini CLI, Antigravity CLI, Copilot CLI, OMP, Pi, Kimi Code, DeepSeek Harness, Grok Build, OpenCode and Hermes. Nothing leaves your machine.
 
 **Website:** https://charonyuu.github.io/whatsmyagentdoing/
 
-OMP support: [paths, profiles, Resume and limitations](docs/omp.md).
+https://github.com/user-attachments/assets/d29fac22-a4d8-4cca-8252-6fd34c7ce713
 
-![The 3D office: agents at their desks, off-duty ones wandering around](docs/office-3d.gif)
-
-| Medium (2D) | List |
+| Click an agent to see what it's doing | Today's turns and tokens |
 |---|---|
-| ![2D office](docs/office-2d.gif) | ![List view](docs/list.gif) |
+| ![Agent detail: status, model, folder, context and recent conversation](docs/detail.jpg) | ![Today panel: turns and tokens by agent and project](docs/today.jpg) |
 
 <sub>Recorded with `--demo` (a made-up team), so no real sessions are shown.</sub>
 
@@ -32,36 +32,38 @@ git clone --depth 1 https://github.com/Charonyuu/whatsmyagentdoing ~/.claude/ski
 git clone --depth 1 https://github.com/Charonyuu/whatsmyagentdoing ~/.codex/skills/myoffice
 ```
 
-Then type **`/myoffice`** (or just ask *"what are my agents doing?"*). The office opens in your browser. Update later with `git -C ~/.claude/skills/myoffice pull`.
+Then type **`/myoffice`** (or just ask *"what are my agents doing?"*). The office opens in your browser.
 
-Needs Node.js 18+. Nothing to `npm install` — the repo runs as cloned. Prefer no skill? `node bin/cli.js` from a clone works too.
+Needs Node.js 18+ (22.13+ to include OpenCode and Hermes). Nothing to `npm install` — the repo runs as cloned. Prefer no skill? `node bin/cli.js` from a clone works too.
 
-It opens an isometric **office**. Agents that are working sit at cubicle desks: a thought bubble while thinking, typing with code scrolling on the monitor while a tool runs, standing up and waving when they need you. A handful of recently finished agents stay around off duty and wander: coffee and water in the pantry, the couch and beanbags, the bookshelf, the meeting-room whiteboard, the arcade cabinet, ping-pong and foosball (when two of them are free), the phone booth, or a nap at an empty desk. Everyone else has gone home. The windows follow your local time of day (and in Medium there's an office cat). Hover anyone to see what they're on.
+## What you get
 
-Two looks: **Medium** is a hand-drawn 2D canvas (zero dependencies). **High (3D)** renders the same office with real-time lighting and shadows using [Kenney](https://kenney.nl)'s CC0 *Mini Characters* (with their walk / sit / interact animations) and *Furniture Kit*; drag to rotate, scroll to zoom. The 3D bundle (three.js, ~180 KB gzipped) and models (~1.3 MB, meshopt-compressed) only load when you pick High.
+**The office.** Agents that are working sit at their desks: a thought bubble while thinking, code scrolling on the monitor while a tool runs, standing up and waving when they need you. Recently finished ones go off duty and wander — coffee in the pantry, the couch, ping-pong, a nap at an empty desk. Hover anyone to see what they're on; click to open them in the side panel.
 
-**Scenes (3D):** the office is built in; other scenes are small downloadable packs (Christmas Cabin, Neon Arcade, Haunted Hollow, Pirate Cove, Café, Space Station and Castle are about 100–290 KB each), fetched only when you pick one from the scene menu next to 2D/3D, run `--scene pirate`, or ask your agent for it. Packs are data only (a manifest plus Kenney CC0 models) and are checked against a pinned SHA-256 before they're installed into `~/.whatsmyagentdoing/scenes`.
-
-Each session updates in real time:
+**Live status for every session:**
 
 | Status | Meaning |
 |---|---|
-| 💭 Thinking | reasoning, or reading a tool result |
-| ⏳ Running | a tool call is in flight — shows which (`Bash: npm test`, `Edit app.ts`, `github · create_pr`) |
-| ✍️ Writing reply | started its answer, turn not finished yet |
-| 🟠 Waiting for you | asked you a question / needs approval |
-| ✅ Done | turn finished, with the last reply |
-| ■ Interrupted / ❗ Error / – Idle | |
+| Thinking | reasoning, or reading a tool result |
+| Running | a tool call is in flight — shows which (`Bash: npm test`, `Edit app.ts`, `github · create_pr`) |
+| Writing reply | started its answer, turn not finished yet |
+| Waiting for you | asked you a question or needs approval |
+| Done | turn finished, with the last reply |
+| Interrupted / Error / Idle | |
 
-The UI speaks English, 繁體中文, 简体中文, 日本語, 한국어, Español, Français, Deutsch and Português. By default it uses the language you write your prompts in (falling back to your browser's); pick one from the language menu in the toolbar to override.
+**The side panel** groups sessions into **Needs you → Working → Finished**. Click one to see its model, folder, today's usage, how full its context window is, a copy button for the resume command, and its recent conversation (your messages, its replies and the tools it ran). Session titles float above the agents in the office; by default, titles appear for sessions needing you. Choose **Needs you**, **All**, or **Off** in **Settings → Session titles**.
 
 In the agent panel and compact views, sessions are grouped into **Needs you → Working → Finished**, with **Errors** and **Status unknown** shown when present. Cards and details show the current-turn timer, last-log age, pending requests, and a resume command when the client supports one. The toolbar can filter any mix of clients and show subagents or idle sessions. The tab title shows how many agents are working.
 
 **Alerts:** when an agent needs you (a question, an approval or an error) or completes a turn, the main page can send a browser notification and, with **Settings → Sound**, play a short chime. Settings let you choose which of those three categories trigger alerts and pause notifications for 15, 30 or 60 minutes. Desktop notifications and sound have independent master switches. An unchanged log is marked stale after 10 minutes. Staleness describes the age of the last log event; the dashboard keeps the last observed status and does not infer that an agent is done, idle or stuck from silence. Pending requests remain visible until the log reports a resolution.
 
-**Today:** the Today panel adds up today's turns and tokens by agent and by project, from Claude Code and Codex usage records since local midnight. Each card also shows how full the model's context window is (amber from 60%, red from 85%). Very large logs are read head + tail, so their counts can be low.
+**Today:** turns and tokens since local midnight, by agent and by project.
 
-**Layout:** the office fills the window, with the agents listed in a side panel grouped by Needs you → Working → Finished. Click an agent there, or a person in the office, to open its status, model, folder, usage, resume command and recent conversation — your messages, its replies and the tools it ran, read from the end of its own log (full text for Claude Code and Codex). The panel slides away with its arrow and comes back from the tab at the top right; on phones it starts folded away. With `--private` the conversation is never sent to the page.
+**2D or 3D.** **2D** is a hand-drawn canvas with no dependencies. **3D** adds real-time lighting and shadows using [Kenney](https://kenney.nl)'s CC0 models; drag to rotate, scroll to zoom. The 3D bundle only loads when you pick it.
+
+**Scenes (3D).** Besides the office there are seven downloadable scenes: Christmas Cabin, Neon Arcade, Haunted Hollow, Pirate Cove, Café, Space Station and Castle (about 100–290 KB each). Pick one from the scene menu beside the 2D/3D controls, run `--scene pirate`, or ask your agent. Packs are data only and are checked against a pinned SHA-256 before they're installed.
+
+![2D office with the agent panel](docs/office.jpg)
 
 Conversation messages use a safe Markdown subset in the reading view. **Show source** displays the exact snippet received by the page; each message is limited to 1,500 characters, so longer text omitted from that snippet is not available in either view.
 Headings, lists, quotes and code blocks are formatted; raw HTML stays text, images show their descriptions, and only HTTP(S) links are clickable. Card and list summaries use plain text while tool commands and error output retain their original text.
@@ -74,12 +76,28 @@ In the interactive pop-out, connection status and relative update time stay visi
 
 **Pop out:** browsers with the [Document Picture-in-Picture API](https://developer.chrome.com/docs/web-platform/document-picture-in-picture) can open the office or list in an interactive, always-on-top window. The compact list shows **Needs you**, **Errors**, **Status unknown** and **Working**; a session needing a response appears once under **Needs you**. Settings can enable a count summary and limit the pop-out to selected projects; expanding the summary shows the matching list without changing the saved office/list view. View, quality, scene, filters, language and badge settings stay in sync with the main tab when browser storage is available. Closing the pop-out restores the main view, and only the main tab sends notifications.
 
-When Document PiP isn't available, **Pop out** in office view starts a local, view-only video preview of the 2D or 3D office. Use its video PiP button, or the browser's own video controls/context menu (such as Firefox's), to float it. Stop the preview when finished. No screen-sharing permission is needed and no video is uploaded. Background animation may run at a lower frame rate, depending on browser throttling; this fallback doesn't support list cards or clicking agents.
+When Document Picture-in-Picture isn't available, **Pop out** in office view starts a local, view-only video preview of the 2D or 3D office. Use its video PiP button or the browser's own video controls/context menu (such as Firefox's) to float it. Stop the preview when finished. No screen-sharing permission is needed and no video is uploaded. Background animation may run at a lower frame rate, depending on browser throttling; this fallback doesn't support list cards or clicking agents.
 
-Works with Claude Code (CLI, desktop, IDE), Codex (CLI, desktop, IDE), Gemini CLI, Antigravity CLI,
-Copilot CLI, OMP, Pi, Kimi Code, DeepSeek Harness (DSH), Grok Build, OpenCode and Hermes through their
-local session stores. (The Google Antigravity desktop app keeps its conversations in an undocumented binary
-store and isn't supported yet; its `agy` CLI is.)
+**Languages:** English, 繁體中文, 简体中文, 日本語, 한국어, Español, Français, Deutsch, Português and Русский. The interface follows the language you write your prompts in, falling back to your browser's; pick one from the toolbar to override.
+
+## Supported agents
+
+| Agent | Read from | Resume |
+|---|---|---|
+| Claude Code (CLI, desktop, IDE) | `~/.claude/projects/` | `claude --resume` |
+| Codex (CLI, desktop, IDE) | `~/.codex/sessions/` | `codex resume` |
+| Gemini CLI | `~/.gemini/tmp/` | `gemini --resume` |
+| Antigravity CLI | `~/.gemini/antigravity-cli/` | `agy --conversation` |
+| Copilot CLI | `~/.copilot/session-state/` | `copilot --resume` |
+| OMP (oh-my-pi) | `~/.omp/agent/sessions/` — [details](docs/omp.md) | from its log |
+| Pi | `~/.pi/agent/sessions/` | `pi --session` |
+| Kimi Code | `~/.kimi-code/sessions/` | `kimi --session` |
+| DeepSeek Harness (DSH) | `~/.dsh/sessions/` | `dsh tui --resume` |
+| Grok Build | `~/.grok/sessions/` | `grok --resume` |
+| OpenCode | `~/.local/share/opencode/opencode.db` | `opencode --session` |
+| Hermes | `~/.hermes/state.db` (Windows: `%LOCALAPPDATA%\hermes`) | `hermes --resume` |
+
+All of them are read-only. Paths, environment overrides and per-agent details: [How each agent is read](docs/agents.md). Sessions seen by a local Magpie gateway can be added too: [Magpie](docs/magpie.md). The Google Antigravity desktop app keeps its conversations in an undocumented binary store and isn't supported yet; its `agy` CLI is.
 
 ## Options
 
@@ -101,11 +119,13 @@ store and isn't supported yet; its `agy` CLI is.)
 
 Running it again while it's up just reopens the tab.
 
-**Updates:** the page shows its version in the corner and an **Update** button when a newer one is out (it checks the `package.json` on this repo's main branch about every half hour; set `WMAD_NO_UPDATE_CHECK=1` to turn that off). The button — or `--update`, or `/myoffice update` — runs `git pull` in the install folder and restarts the dashboard.
+**Updates:** the page checks the upstream repository's `main`-branch `package.json` about every half hour. When a newer version is available, it runs `git pull --ff-only` in the install folder and restarts the dashboard. If that pull fails (for example, because the clone has local changes), an **Update** button stays on the page. `--update` or `/myoffice update` starts the update from the command line. Set `WMAD_NO_UPDATE_CHECK=1` to turn off version checks and automatic updates.
 
-## How it works
+## Privacy
 
-No hooks, no config, no API keys. Both tools already append every message and tool call to JSONL files as they work:
+No extra hook, configuration, or credentials are needed for local session sources. The agents write their session data locally; the dashboard reads it and serves status to the local page. The optional Claude Code notification hook is described under [shared limitations](#shared-limitations). The server binds to `127.0.0.1` and rejects requests not addressed to localhost. With `--private`, prompts, replies, and titles are omitted from the page.
+
+The following JSONL files are used by clients that store sessions as logs:
 
 - Claude Code: `~/.claude/projects/<project>/<session>.jsonl` (+ `subagents/`)
 - Codex: `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl`. Date folders record when a chat started; discovery checks all dates and uses log modification times to find recently active chats, including months-old conversations. Inactive log contents are not read.
@@ -120,7 +140,7 @@ No hooks, no config, no API keys. Both tools already append every message and to
 - OpenCode: `~/.local/share/opencode/opencode.db`, sessions and messages from its `session` / `message` / `part` tables. Override with `OPENCODE_DB`.
 - Hermes: `%LOCALAPPDATA%\hermes\state.db`, sessions and messages from its `sessions` / `messages` tables. Override with `HERMES_HOME`.
 
-`whatsmyagentdoing` tails those files (read-only), turns the latest event into a status, and pushes it to the page over Server-Sent Events. Set `CLAUDE_CONFIG_DIR` / `CODEX_HOME` / `GEMINI_CLI_HOME` if yours live elsewhere.
+`whatsmyagentdoing` reads those logs and databases read-only, turns the latest event into a status, and pushes it to the page over Server-Sent Events. Set `CLAUDE_CONFIG_DIR` / `CODEX_HOME` / `GEMINI_CLI_HOME` if yours live elsewhere.
 
 Kimi Code, DSH and Grok Build use `KIMI_CODE_HOME`, `DSH_HOME` and `GROK_HOME`
 respectively to override their home directories. Each native session gets its
@@ -212,7 +232,7 @@ waits for one poll from each source and exits with an error if any fails.
 The web keys and sign-in cookies stay on the server and are never sent to the
 dashboard's browser.
 
-**Privacy:** nothing leaves your machine. The server binds to `127.0.0.1` only and rejects requests that aren't addressed to localhost. No runtime dependencies — read `src/` in five minutes. (`web/office3d.js` is the 3D source; `npm run build` bundles it with three.js into `public/office3d.js`.)
+**Privacy:** no session data is sent to a third-party service. The dashboard has no runtime dependencies — read `src/` in five minutes. (`web/office3d.js` is the 3D source; `npm run build` bundles it with three.js into `public/office3d.js`.)
 
 ## Limits
 
@@ -278,7 +298,7 @@ node --test tests/status.test.js tests/status-ui.test.js
 ### Shared limitations
 
 - Logs are written per finished block, not per token, so "Writing reply" means a reply block has landed and the turn isn't over — not a live keystroke stream.
-- Claude Code doesn't log permission prompts, so a tool waiting on your approval shows as "Running" until you answer (Codex and Gemini CLI do log it, so those show "Waiting for you"). Run `node bin/cli.js --install-hook` once to add an optional Notification hook to your Claude Code settings: on a permission or question prompt it writes a small marker to `~/.whatsmyagentdoing/waiting`, and the session shows "Waiting for you" until its log moves on. New Claude Code sessions pick it up; `--uninstall-hook` removes it. If you switch Node versions, run `--install-hook` again.
+- Claude Code doesn't log permission prompts, so a tool waiting on your approval shows as "Running" until you answer (Codex and Gemini CLI do log it, so those show "Waiting for you"). Run `node bin/cli.js --install-hook` once to add an optional Notification hook to your Claude Code settings: on a permission or question prompt it writes a small marker to `~/.whatsmyagentdoing/waiting`, and the session shows "Waiting for you" until its log moves on. New Claude Code sessions pick it up; `--uninstall-hook` removes it. If you switch Node versions, run `--install-hook` again. See [agent-specific limits](docs/agents.md#agent-specific-limits).
 - Gemini CLI writes its thoughts together with the reply, so between your prompt and its first tool call or reply it simply shows "Thinking".
 - OpenCode and Hermes keep their sessions in SQLite, which is read through Node's built-in `node:sqlite` (Node.js 22.13 and newer). On an older Node those two agents are skipped — the rest of the dashboard is unaffected — and the CLI prints a line saying so at startup.
 - The log formats aren't public APIs. If an update changes them, statuses may degrade — please open an issue.
@@ -302,7 +322,7 @@ parsing, subagents and discovery. `npm run test:hook` checks the optional
 approval hook (marker files, settings install and removal, path validation) and the usage counts behind
 the Today panel and context bars.
 
-Browser development checks require Node.js 20+; the dashboard itself still runs on Node.js 18+. Run `npm ci`, then `npm run build` to rebuild the committed 3D bundle. With Google Chrome installed, `npm run test:ui` runs the browser regression checks against a temporary local server and made-up sessions. Use `WMAD_HEADED=1 npm run test:ui` to see the test windows, or set `WMAD_SCREENSHOTS` to an output folder to save screenshots. The checks cover status and freshness, notifications, client filters, PiP recovery, video-stream cleanup and responsive settings in light and dark themes. They use Chrome; Firefox and Safari's native video controls still need manual testing.
+Browser development checks require Node.js 20+; the dashboard itself still runs on Node.js 18+. Run `npm ci`, then `npm run build` to rebuild the committed 3D bundle. With Google Chrome installed, `npm run test:ui` runs the browser regression checks against a temporary local server and made-up sessions. Use `WMAD_HEADED=1 npm run test:ui` to see the test windows, or set `WMAD_SCREENSHOTS` to an output folder to save screenshots. The checks cover status and freshness, notifications, client filters, PiP recovery, video-stream cleanup and responsive settings in light and dark themes. They use Chrome; Firefox and Safari's native video controls still need manual testing. See [Development checks](docs/development.md) for the upstream test guide.
 
 ## License
 

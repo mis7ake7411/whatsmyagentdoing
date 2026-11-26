@@ -517,6 +517,7 @@
             <label class="tog"><span data-t="subagents"></span><input type="checkbox" role="switch" id="showSub"></label>
             <label class="tog" id="idleToggle"><span data-t="showIdle"></span><input type="checkbox" role="switch" id="showIdle"></label>
             <label class="tog" id="agentBadgeToggle"><span data-t="showAgent"></span><input type="checkbox" role="switch" id="showAgent"></label>
+            <div class="tog" id="titleToggle"><span data-t="showTitle"></span><span class="seg" id="titleSeg"><button data-v="off" data-t="titlesOff"></button><button data-v="needs" data-t="needsYou"></button><button data-v="all" data-t="titlesAll"></button></span></div>
             <label class="tog" id="soundToggle"><span data-t="sound"></span><input type="checkbox" role="switch" id="sound"></label>
             <label class="tog" id="notifyToggle"><span data-t="notify"></span><input type="checkbox" role="switch" id="notify"></label>
               <fieldset class="notify-categories">
@@ -572,7 +573,7 @@
   <p class="pip-error" id="pipError" role="alert" hidden></p>
   <div class="pip-preview" id="pipPreview" hidden>
     <p data-t="pipVideoHint"></p>
-    <video id="pipVideo" controls autoplay muted playsinline aria-label="Office video preview"></video>
+    <video id="pipVideo" controls autoplay muted playsinline data-a="pipVideo"></video>
     <button class="btn" id="videoPipBtn" data-t="pip" hidden></button>
     <button class="btn" id="closePreview" data-t="pipStop"></button>
   </div>
@@ -581,7 +582,7 @@
     <div class="legend" id="legend"></div>
     <div class="legend" id="agentLegend" hidden></div>
   </div>
-  <aside class="side" id="side" aria-label="Agents">
+  <aside class="side" id="side" aria-labelledby="sideTitle">
     <div class="side-pane" id="sideList">
       <div class="side-head"><b id="sideTitle"></b><span class="side-count" id="sideCount"></span>
         <button class="icon-btn" id="sideHide"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L21 12l-6.5 6.5M3 12h17"/></svg></button></div>
@@ -642,7 +643,7 @@ const store = (() => {
   return { get, set };
 })();
 
-const PREF_DEFAULTS = { view: 'office', quality: 'mid', scene: 'office', agents: [], showSub: false, showIdle: false, showAgent: true, sound: false, notify: true, notifyNeeds: true, notifyErrors: true, notifyDone: true, notifyPausedUntil: 0, pipSummary: false, pipProjects: [], side: true, lang: 'auto' };
+const PREF_DEFAULTS = { view: 'office', quality: 'mid', scene: 'office', agents: [], showSub: false, showIdle: false, showAgent: true, showTitle: 'needs', sound: false, notify: true, notifyNeeds: true, notifyErrors: true, notifyDone: true, notifyPausedUntil: 0, pipSummary: false, pipProjects: [], side: true, lang: 'auto' };
 function validAgentId(v) {
   return typeof v === 'string' && v !== 'all' && /^[a-zA-Z][a-zA-Z0-9_-]{0,63}$/.test(v) && !Object.hasOwn(Object.prototype, v);
 }
@@ -655,6 +656,8 @@ function validPreference(k, v) {
   if (k === 'notifyPausedUntil') return Number.isFinite(v) && v >= 0;
   if (k === 'view') return ['office', 'list'].includes(v);
   if (k === 'quality') return ['mid', 'high'].includes(v);
+  // An old on/off value fails this and falls back to the default.
+  if (k === 'showTitle') return ['off', 'needs', 'all'].includes(v);
   // Which agents to show; none selected means all of them.
   if (k === 'agents') return Array.isArray(v) && v.length <= 32 && v.every(validAgentId);
   if (k === 'pipProjects') return Array.isArray(v) && v.length <= 64 && new Set(v).size === v.length && v.every(validPipProjectKey);
@@ -1303,6 +1306,10 @@ soundBox.addEventListener('change', () => {
   if (state.sound) chime('done'); // a preview, and the click unlocks audio for later alerts
 });
 showAgent.addEventListener('change', () => { state.showAgent = showAgent.checked; store.set('showAgent', state.showAgent); syncControls(); render(); });
+document.getElementById('titleSeg').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  state.showTitle = b.dataset.v; store.set('showTitle', state.showTitle); syncControls();
+});
 
 const notifyBtn = document.getElementById('notify');
 function renderNotifyPauseStatus() {
@@ -1344,7 +1351,9 @@ function syncControls() {
   document.getElementById('pipClearProjects').disabled = !state.pipProjects.length;
   renderPipProjectChoices();
   renderNotifyPauseStatus();
+  document.querySelectorAll('#titleSeg button').forEach((b) => b.classList.toggle('on', b.dataset.v === state.showTitle));
   document.getElementById('agentBadgeToggle').style.display = view === 'office' ? '' : 'none';
+  document.getElementById('titleToggle').style.display = view === 'office' ? '' : 'none';
   popout?.sync(PIP, view);
   // On only when both the switch and the browser allow it; blocked shows how to unblock.
   const perm = window.Notification ? Notification.permission : 'unsupported';
@@ -1448,6 +1457,7 @@ const officeOpts = {
   compact: PIP,
   onFrame: (renderer) => popout?.drawPreview(renderer),
   label: (s) => (s.agent === 'omp' && s.subagent && s.title) || s.project || AGENT_NAME[s.agent] || s.agent,
+  subLabel: (s) => (s.title && s.title !== officeOpts.label(s) && (state.showTitle === 'all' || (state.showTitle === 'needs' && (s.status === 'waiting' || s.status === 'error'))) ? s.title : ''),
   onHover(s, at, click) {
     // In full screen a click opens the agent in the side panel instead of pinning a card.
     if (click && state.full && s) { hideTip(); openDetail(s.key); return; }
@@ -1603,8 +1613,14 @@ function renderVersion() {
     }, 1000);
   };
 }
+// A newer version installs itself (the same pull and restart as the Update button), once per page;
+// a failed pull leaves the button for a manual try. WMAD_NO_UPDATE_CHECK=1 turns checking off.
+let autoUpdated = false;
 function loadVersion() {
-  fetch('/api/version', { cache: 'no-store' }).then((r) => r.json()).then((v) => { verInfo = v; renderVersion(); }).catch(() => {});
+  fetch('/api/version', { cache: 'no-store' }).then((r) => r.json()).then((v) => {
+    verInfo = v; renderVersion();
+    if (!PIP && !autoUpdated && v.updateAvailable && v.canUpdate) { autoUpdated = true; document.getElementById('updBtn')?.click(); }
+  }).catch(() => {});
 }
 loadVersion();
 setInterval(loadVersion, 30 * 60 * 1000);
